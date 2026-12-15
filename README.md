@@ -108,3 +108,7 @@ On platforms other than Android and iOS, including the web, `isAvailable` return
 
 - No events are delivered while the app is closed.
 - Emulators and the iOS simulator do not produce activities. Test on a real device.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
