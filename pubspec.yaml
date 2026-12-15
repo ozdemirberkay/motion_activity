@@ -1,6 +1,6 @@
 name: motion_activity
 description: "Detects the current user activity (still, walking, running, cycling, in vehicle) using Activity Recognition on Android and Core Motion on iOS."
-version: 0.0.1
+version: 0.1.0
 homepage:
 
 environment:
