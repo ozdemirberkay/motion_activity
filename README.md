@@ -87,6 +87,7 @@ await subscription.cancel();
 | Several activities at once | The most likely one is reported | The first true flag wins, in this order: in vehicle, cycling, running, walking, still |
 | While still | Updates pause after the device stays still for a while and resume on movement | No pause |
 | In the background | Events arrive as long as the process is alive | Events stop while the app is suspended; missed ones are not delivered |
+| Several Flutter engines | All of them receive events; they share one interval and the last one set applies | Each engine listens independently |
 
 The plugin does not keep the process alive. To get events in the background, the app needs something that keeps it running, such as its own location tracking.
 

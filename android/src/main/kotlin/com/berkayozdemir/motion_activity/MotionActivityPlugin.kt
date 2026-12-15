@@ -75,7 +75,7 @@ class MotionActivityPlugin :
                 fail(events, "permissionDenied", "ACTIVITY_RECOGNITION permission is not granted.")
             else -> {
                 eventSink = events
-                ActivityUpdatesReceiver.listener = onEvent
+                ActivityUpdatesReceiver.addListener(onEvent)
                 requestUpdates()
             }
         }
@@ -188,8 +188,10 @@ class MotionActivityPlugin :
     private fun stopUpdates() {
         if (eventSink == null) return
         eventSink = null
-        if (ActivityUpdatesReceiver.listener === onEvent) ActivityUpdatesReceiver.listener = null
-        ActivityUpdatesReceiver.removeUpdates(context)
+        // Other engines may still be listening to the shared registration.
+        if (ActivityUpdatesReceiver.removeListener(onEvent)) {
+            ActivityUpdatesReceiver.removeUpdates(context)
+        }
     }
 
     /** Reports a terminal error to Dart. Errors from onListen itself would not reach the stream. */

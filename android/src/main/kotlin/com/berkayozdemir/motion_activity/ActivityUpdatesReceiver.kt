@@ -8,29 +8,43 @@ import android.content.Intent
 import android.os.Build
 import com.google.android.gms.location.ActivityRecognition
 import com.google.android.gms.location.ActivityRecognitionResult
+import java.util.concurrent.CopyOnWriteArraySet
 
-/** Receives Play Services activity results and hands them to the listening plugin. */
+/** Receives Play Services activity results and hands them to every listening engine. */
 class ActivityUpdatesReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (!ActivityRecognitionResult.hasResult(intent)) return
         val result = ActivityRecognitionResult.extractResult(intent) ?: return
 
-        val current = listener
-        if (current == null) {
+        if (listeners.isEmpty()) {
             // The process was started by Play Services for a registration nobody listens to
             // anymore, for example after the app was swiped away. Remove it.
             removeUpdates(context)
             return
         }
-        ActivityMapper.toEvent(result)?.let(current)
+        val event = ActivityMapper.toEvent(result) ?: return
+        listeners.forEach { it(event) }
     }
 
     internal companion object {
         private const val REQUEST_CODE = 0x4D41
 
-        /** Receives events on the main thread. Set while the plugin is listening. */
-        @Volatile
-        var listener: ((Map<String, Any>) -> Unit)? = null
+        /**
+         * One entry per listening Flutter engine, called on the main thread.
+         *
+         * Play Services keeps a single registration for the app, so all engines share it.
+         */
+        private val listeners = CopyOnWriteArraySet<(Map<String, Any>) -> Unit>()
+
+        fun addListener(listener: (Map<String, Any>) -> Unit) {
+            listeners.add(listener)
+        }
+
+        /** Removes [listener] and returns true if no engine is listening anymore. */
+        fun removeListener(listener: (Map<String, Any>) -> Unit): Boolean {
+            listeners.remove(listener)
+            return listeners.isEmpty()
+        }
 
         /** The explicit intent Play Services delivers results to. */
         fun pendingIntent(context: Context): PendingIntent {
