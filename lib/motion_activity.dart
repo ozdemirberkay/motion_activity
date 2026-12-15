@@ -1,8 +1,7 @@
+/// Streams the user's current activity (in vehicle, cycling, running,
+/// walking, still) on Android and iOS.
+library;
 
-import 'motion_activity_platform_interface.dart';
-
-class MotionActivity {
-  Future<String?> getPlatformVersion() {
-    return MotionActivityPlatform.instance.getPlatformVersion();
-  }
-}
+export 'src/activity_recognition.dart';
+export 'src/exception.dart';
+export 'src/models.dart';
