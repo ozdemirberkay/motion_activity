@@ -9,9 +9,9 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 Detects the current user activity (still, walking, running, cycling, in vehicle) using Activity Recognition on Android and Core Motion on iOS.
                        DESC
-  s.homepage         = 'http://example.com'
+  s.homepage         = 'https://github.com/ozdemirberkay/motion_activity'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Your Company' => 'email@example.com' }
+  s.author           = 'Berkay Özdemir'
   s.source           = { :path => '.' }
   s.source_files = 'motion_activity/Sources/motion_activity/**/*'
   s.dependency 'Flutter'
