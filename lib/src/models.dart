@@ -21,7 +21,8 @@ enum ActivityType {
 
 /// How sure the platform is about an [ActivityEvent].
 ///
-/// The order is used for comparison, from least to most sure.
+/// Values compare from least to most sure, so
+/// `event.confidence >= ActivityConfidence.medium` keeps medium and high.
 enum ActivityConfidence {
   /// Low confidence.
   low,
@@ -30,7 +31,19 @@ enum ActivityConfidence {
   medium,
 
   /// High confidence.
-  high,
+  high;
+
+  /// Whether this is less sure than [other].
+  bool operator <(ActivityConfidence other) => index < other.index;
+
+  /// Whether this is at most as sure as [other].
+  bool operator <=(ActivityConfidence other) => index <= other.index;
+
+  /// Whether this is more sure than [other].
+  bool operator >(ActivityConfidence other) => index > other.index;
+
+  /// Whether this is at least as sure as [other].
+  bool operator >=(ActivityConfidence other) => index >= other.index;
 }
 
 /// The state of the activity recognition permission.
@@ -53,24 +66,6 @@ class ActivityEvent {
     required this.confidence,
     required this.timestamp,
   });
-
-  /// Creates an event from the map the platform side sends.
-  ///
-  /// An unrecognized type becomes [ActivityType.unknown] and an unrecognized
-  /// confidence becomes [ActivityConfidence.low].
-  factory ActivityEvent.fromMap(Map<Object?, Object?> map) {
-    return ActivityEvent(
-      type:
-          ActivityType.values.asNameMap()[map['type']] ?? ActivityType.unknown,
-      confidence:
-          ActivityConfidence.values.asNameMap()[map['confidence']] ??
-          ActivityConfidence.low,
-      timestamp: DateTime.fromMillisecondsSinceEpoch(
-        map['timestamp'] as int,
-        isUtc: true,
-      ),
-    );
-  }
 
   /// The detected activity.
   final ActivityType type;
@@ -102,26 +97,18 @@ class ActivityRecognitionConfig {
   /// Creates a configuration.
   const ActivityRecognitionConfig({
     this.interval = const Duration(seconds: 10),
-    this.minConfidence = ActivityConfidence.low,
   });
 
   /// How often Android should report activities. Ignored on iOS.
   final Duration interval;
 
-  /// Events below this confidence are dropped.
-  final ActivityConfidence minConfidence;
-
   @override
   bool operator ==(Object other) =>
-      other is ActivityRecognitionConfig &&
-      other.interval == interval &&
-      other.minConfidence == minConfidence;
+      other is ActivityRecognitionConfig && other.interval == interval;
 
   @override
-  int get hashCode => Object.hash(interval, minConfidence);
+  int get hashCode => interval.hashCode;
 
   @override
-  String toString() =>
-      'ActivityRecognitionConfig(interval: $interval, '
-      'minConfidence: ${minConfidence.name})';
+  String toString() => 'ActivityRecognitionConfig(interval: $interval)';
 }

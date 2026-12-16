@@ -74,35 +74,28 @@ class _ExamplePageState extends State<ExamplePage> {
 
   Future<void> _openSettings() => _run(() => _recognition.openAppSettings());
 
-  Future<void> _configure({
-    Duration? interval,
-    ActivityConfidence? minConfidence,
-  }) {
-    setState(() {
-      _interval = interval ?? _interval;
-      _minConfidence = minConfidence ?? _minConfidence;
-    });
+  Future<void> _setInterval(Duration interval) {
+    setState(() => _interval = interval);
     return _run(
-      () => _recognition.configure(
-        ActivityRecognitionConfig(
-          interval: _interval,
-          minConfidence: _minConfidence,
-        ),
-      ),
+      () =>
+          _recognition.configure(ActivityRecognitionConfig(interval: interval)),
     );
   }
 
   void _start() {
     setState(() => _lastError = null);
-    _subscription = _recognition.activityStream.listen(
-      (event) => setState(() {
-        _events.insert(0, event);
-        if (_events.length > _maxEvents) _events.removeLast();
-      }),
-      onError: (Object error) => setState(() => _lastError = error),
-      // Every error closes the stream; Start can be pressed again.
-      onDone: () => setState(() => _subscription = null),
-    );
+    _subscription = _recognition.activityStream
+        // Reads the current choice, so changing it applies to the next event.
+        .where((event) => event.confidence >= _minConfidence)
+        .listen(
+          (event) => setState(() {
+            _events.insert(0, event);
+            if (_events.length > _maxEvents) _events.removeLast();
+          }),
+          onError: (Object error) => setState(() => _lastError = error),
+          // Every error closes the stream; Start can be pressed again.
+          onDone: () => setState(() => _subscription = null),
+        );
     setState(() {});
   }
 
@@ -163,8 +156,7 @@ class _ExamplePageState extends State<ExamplePage> {
                     ),
                 ],
                 selected: {_interval},
-                onSelectionChanged: (value) =>
-                    _configure(interval: value.single),
+                onSelectionChanged: (value) => _setInterval(value.single),
               ),
               const SizedBox(height: 12),
               const Text('Minimum confidence'),
@@ -179,7 +171,7 @@ class _ExamplePageState extends State<ExamplePage> {
                 ],
                 selected: {_minConfidence},
                 onSelectionChanged: (value) =>
-                    _configure(minConfidence: value.single),
+                    setState(() => _minConfidence = value.single),
               ),
             ],
           ),

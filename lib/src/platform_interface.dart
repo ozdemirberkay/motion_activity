@@ -15,7 +15,7 @@ abstract class ActivityRecognitionPlatform extends PlatformInterface {
   static ActivityRecognitionPlatform _instance =
       MethodChannelActivityRecognition();
 
-  /// The implementation in use. Defaults to [MethodChannelActivityRecognition].
+  /// The implementation in use. Defaults to the method channel implementation.
   static ActivityRecognitionPlatform get instance => _instance;
 
   /// Replaces the implementation, for example with a fake in tests.
@@ -50,8 +50,6 @@ abstract class ActivityRecognitionPlatform extends PlatformInterface {
   }
 
   /// Starts native updates with [interval] on listen and stops them on cancel.
-  ///
-  /// Events are not filtered.
   Stream<ActivityEvent> activityStream(Duration interval) {
     throw UnimplementedError('activityStream() has not been implemented.');
   }

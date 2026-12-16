@@ -110,7 +110,8 @@ class MotionActivityPlugin :
         grantResults: IntArray,
     ): Boolean {
         if (requestCode != PermissionManager.REQUEST_CODE) return false
-        permissionManager.markRequested()
+        // Empty results mean the request was interrupted before the user answered.
+        if (grantResults.isNotEmpty()) permissionManager.markRequested()
         completePermissionRequest()
         return true
     }

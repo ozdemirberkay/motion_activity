@@ -46,7 +46,7 @@ class MethodChannelActivityRecognition extends ActivityRecognitionPlatform {
   Stream<ActivityEvent> activityStream(Duration interval) {
     return eventChannel
         .receiveBroadcastStream({'intervalMs': interval.inMilliseconds})
-        .map((event) => ActivityEvent.fromMap(event as Map<Object?, Object?>))
+        .map(_parseEvent)
         .transform(
           StreamTransformer.fromHandlers(
             handleError: (error, stackTrace, sink) {
@@ -61,7 +61,38 @@ class MethodChannelActivityRecognition extends ActivityRecognitionPlatform {
       return await methodChannel.invokeMethod<T>(method, arguments);
     } on PlatformException catch (error) {
       throw _toException(error);
+    } on MissingPluginException catch (error) {
+      // The plugin is not registered with this engine, e.g. in a test.
+      throw ActivityRecognitionException(
+        ActivityErrorCode.notAvailable,
+        error.message,
+      );
     }
+  }
+
+  /// An unrecognized type becomes [ActivityType.unknown] and an unrecognized
+  /// confidence becomes [ActivityConfidence.low]. Without a numeric timestamp
+  /// the event cannot be read and a [FormatException] is thrown.
+  static ActivityEvent _parseEvent(Object? event) {
+    final map = event is Map ? event : const <Object?, Object?>{};
+    final timestamp = map['timestamp'];
+    if (timestamp is! num) {
+      throw FormatException(
+        'Unreadable activity event from the platform',
+        event,
+      );
+    }
+    return ActivityEvent(
+      type:
+          ActivityType.values.asNameMap()[map['type']] ?? ActivityType.unknown,
+      confidence:
+          ActivityConfidence.values.asNameMap()[map['confidence']] ??
+          ActivityConfidence.low,
+      timestamp: DateTime.fromMillisecondsSinceEpoch(
+        timestamp.toInt(),
+        isUtc: true,
+      ),
+    );
   }
 
   static ActivityPermission _parsePermission(String? value) {

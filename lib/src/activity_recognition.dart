@@ -59,8 +59,9 @@ class ActivityRecognition {
 
   /// Applies [config] to all listeners.
   ///
-  /// While the stream is listened to, the new filter applies at once and on
-  /// Android the new interval is sent to the platform.
+  /// While the stream is listened to on Android, the new interval is sent to
+  /// the platform at once. If that fails, the previous configuration stays in
+  /// effect and the error is rethrown.
   /// Throws an [ArgumentError] if the interval is negative.
   Future<void> configure(ActivityRecognitionConfig config) async {
     if (config.interval.isNegative) {
@@ -70,18 +71,29 @@ class ActivityRecognition {
         'must not be negative',
       );
     }
-    final intervalChanged = config.interval != _config.interval;
+    final previous = _config;
     _config = config;
-    if (intervalChanged && (_controller?.hasListener ?? false)) {
-      await _platform.setInterval(config.interval);
+    if (config.interval != previous.interval &&
+        (_controller?.hasListener ?? false)) {
+      try {
+        await _platform.setInterval(config.interval);
+      } catch (_) {
+        // Stay in step with native, so retrying the same config sends it again.
+        if (identical(_config, config)) _config = previous;
+        rethrow;
+      }
     }
   }
 
-  /// The detected activities, filtered by the configured minimum confidence.
+  /// The detected activities, at every confidence.
+  ///
+  /// To keep only sure ones, filter the stream:
+  /// `activityStream.where((e) => e.confidence >= ActivityConfidence.medium)`.
   ///
   /// The first listener starts native updates and the last one to cancel
   /// stops them. Every error is an [ActivityRecognitionException] and closes
-  /// the stream; listen again to restart.
+  /// the stream. To restart, read [activityStream] again and listen to it; a
+  /// stream obtained before the error stays closed.
   Stream<ActivityEvent> get activityStream {
     if (!_isSupported) {
       return Stream.error(
@@ -91,7 +103,7 @@ class ActivityRecognition {
     return (_controller ??= _createController()).stream;
   }
 
-  /// The last event that passed the filter in this process, or null.
+  /// The last event received in this process, or null.
   ActivityEvent? get lastActivity => _lastActivity;
 
   StreamController<ActivityEvent> _createController() {
@@ -116,9 +128,6 @@ class ActivityRecognition {
             .activityStream(_config.interval)
             .listen(
               (event) {
-                if (event.confidence.index < _config.minConfidence.index) {
-                  return;
-                }
                 _lastActivity = event;
                 controller.add(event);
               },

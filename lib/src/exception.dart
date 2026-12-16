@@ -1,6 +1,7 @@
 /// What went wrong in an [ActivityRecognitionException].
 enum ActivityErrorCode {
-  /// The device or platform does not support activity recognition.
+  /// The device or platform does not support activity recognition, or the
+  /// plugin is not registered with this Flutter engine.
   notAvailable,
 
   /// Listening started without the activity recognition permission.
