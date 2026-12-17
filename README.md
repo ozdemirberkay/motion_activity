@@ -8,6 +8,8 @@ Permission handling is built in, so no extra permission package is needed.
 
 ## Requirements
 
+Flutter 3.44 or later (Dart 3.12 or later).
+
 | Platform | Minimum version | Uses |
 | --- | --- | --- |
 | Android | 7.0 (API 24), with Google Play services | Activity Recognition API |

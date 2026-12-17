@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'motion_activity'
-  s.version          = '0.1.0'
+  s.version          = '1.0.0'
   s.summary          = 'Detects the current user activity (still, walking, running, cycling, in vehicle) using Activity Recognition on Android and Core Motion on iOS.'
   s.description      = <<-DESC
 Detects the current user activity (still, walking, running, cycling, in vehicle) using Activity Recognition on Android and Core Motion on iOS.
